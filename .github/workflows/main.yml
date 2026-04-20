@@ -1,0 +1,48 @@
+name: Windows Cloud PC - Anydesk (Extended)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Start Building...
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Download Essentials
+        run: |
+          Invoke-WebRequest -Uri "https://www.dropbox.com/scl/fi/7eiczvgil84czu55dxep3/Downloads.bat?rlkey=wzdc1wxjsph2b7r0atplmdz3p&dl=1" -OutFile "Downloads.bat"
+
+      - name: Run Installer
+        run: |
+          if (Test-Path "Downloads.bat") {
+            cmd /c Downloads.bat
+          } else {
+            Write-Host "Downloads.bat não encontrado"
+            exit 1
+          }
+
+      - name: Start AnyDesk
+        run: |
+          if (Test-Path "start.bat") {
+            cmd /c start.bat
+          } else {
+            Write-Host "start.bat não encontrado"
+          }
+
+      - name: Keep Alive (MAX permitido)
+        run: |
+          Write-Host "Rodando pelo máximo permitido..."
+          for ($i=0; $i -lt 72; $i++) {
+            Write-Host "Hora $i ativa..."
+            Start-Sleep -Seconds 300
+          }
+
+      - name: Cleanup
+        if: always()
+        run: |
+          if (Test-Path "Downloads.bat") {
+            Remove-Item Downloads.bat -Force
+          }
+          Write-Host "Limpeza completa."
